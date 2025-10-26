@@ -1,0 +1,38 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\TaskController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "api" middleware group. Make something great!
+|
+*/
+
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+
+    Route::post('/logout', [AuthController::class, 'logout']);
+
+    // Project routes
+    Route::apiResource('projects', ProjectController::class);
+    Route::post('projects/{project}/members', [ProjectController::class, 'addMember']);
+    Route::delete('projects/{project}/members/{userId}', [ProjectController::class, 'removeMember']);
+
+    // Tasks routes
+    Route::apiResource('tasks', TaskController::class);
+    Route::get('tasks', [TaskController::class, 'index']);
+});
